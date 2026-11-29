@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102b50">
+<title>SIDADI Virtual Office</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f5fa;color:#203047}
+header{background:#102b50;color:white;padding:19px 20px;display:flex;align-items:center;justify-content:space-between}
+header h2{margin:0;font-size:19px}
+header small{color:#c7d9ef}
+.layout{display:flex;min-height:calc(100vh - 65px)}
+nav{width:220px;background:#17375f;padding:15px 10px;color:white}
+nav button{display:block;width:100%;text-align:left;padding:13px;border:0;border-radius:7px;background:none;color:white;margin-bottom:5px;font-size:14px}
+nav button.active,nav button:hover{background:#285789}
+main{padding:20px;flex:1;min-width:0}
+h2{margin-top:0}
+.welcome{background:linear-gradient(120deg,#17375f,#2678b9);color:white;padding:22px;border-radius:13px;margin-bottom:20px}
+.welcome h2{margin:0 0 8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:13px;margin-bottom:22px}
+.card{background:white;border-radius:11px;padding:17px;box-shadow:0 2px 9px #102b5010}
+.card strong{font-size:26px;display:block;color:#1766a7;margin-top:9px}
+.card small{color:#718096}
+.panel{background:white;padding:18px;border-radius:11px;margin-bottom:17px;box-shadow:0 2px 9px #102b5010}
+.panel h3{margin-top:0}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d5deea;border-radius:7px;margin:6px 0 12px;font-size:14px}
+button.action{background:#1769aa;color:white;border:0;padding:11px 16px;border-radius:7px;margin:4px 3px 4px 0}
+button.danger{background:#c0392b}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:11px 7px;border-bottom:1px solid #e6ebf2;text-align:left}
+th{color:#1769aa}
+.tablewrap{overflow-x:auto}
+.muted{color:#748399;font-size:13px}
+.item{padding:12px 0;border-bottom:1px solid #e6ebf2}
+footer{text-align:center;padding:20px;color:#8793a3;font-size:12px}
+@media(max-width:650px){
+.layout{display:block}
+nav{width:100%;display:flex;overflow-x:auto;padding:8px}
+nav button{white-space:nowrap;width:auto;margin:0 3px;padding:11px}
+main{padding:13px}
+}
+</style>
+</head>
+<body>
+<header>
+<div>
+<h2>SIDADI VIRTUAL OFFICE</h2>
+<small>PT SISTEM INFORMASI DESA DIGITAL</small>
+</div>
+<div>🏢 Kantor Digital</div>
+</header>
+
+<div class="layout">
+<nav id="menu">
+<button class="active" onclick="showPage('dashboard',this)">🏠 Dashboard</button>
+<button onclick="showPage('profil',this)">🏢 Profil Perusahaan</button>
+<button onclick="showPage('pegawai',this)">👥 Pegawai</button>
+<button onclick="showPage('absensi',this)">🕘 Absensi</button>
+<button onclick="showPage('surat',this)">📄 Surat</button>
+<button onclick="showPage('proyek',this)">📁 Proyek</button>
+<button onclick="showPage('keuangan',this)">💰 Keuangan</button>
+<button onclick="showPage('agenda',this)">📅 Agenda</button>
+</nav>
+
+<main id="content"></main>
+</div>
+
+<footer>© 2026 PT SISTEM INFORMASI DESA DIGITAL (SIDADI)</footer>
+
+<script>
+const getData=(key)=>JSON.parse(localStorage.getItem('sidadi_'+key)||'[]');
+const saveData=(key,data)=>localStorage.setItem('sidadi_'+key,JSON.stringify(data));
+const esc=(s)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>new Date().toLocaleDateString('id-ID');
+let current='dashboard';
+
+function showPage(page,btn){
+current=page;
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+if(btn)btn.classList.add('active');
+render();
+}
+
+function box(title,body){
+return `<section class="panel"><h3>${title}</h3>${body}</section>`;
+}
+
+function table(data,fields,key){
+if(!data.length)return '<p class="muted">Belum ada data. Silakan tambahkan data baru.</p>';
+return `<div class="tablewrap"><table><thead><tr>${fields.map(f=>`<th>${f[1]}</th>`).join('')}<th>Aksi</th></tr></thead><tbody>
+${data.map((r,i)=>`<tr>${fields.map(f=>`<td>${esc(r[f[0]])}</td>`).join('')}<td><button class="action danger" onclick="removeData('${key}',${i})">Hapus</button></td></tr>`).join('')}
+</tbody></table></div>`;
+}
+
+function form(fields,key){
+return `<form onsubmit="addData(event,'${key}')">
+${fields.map(f=>`<label>${f[1]}</label>${f[2]==='textarea'?`<textarea name="${f[0]}" required></textarea>`:`<input name="${f[0]}" placeholder="${f[1]}" ${f[2]==='date'?'type="date"':'type="text"'} required>`}`).join('')}
+<button class="action">+ Simpan Data</button>
+</form>`;
+}
+
+function addData(e,key){
+e.preventDefault();
+const obj=Object.fromEntries(new FormData(e.target).entries());
+const data=getData(key);
+data.push(obj);
+saveData(key,data);
+render();
+alert('Data berhasil disimpan di browser ini.');
+}
+
+function removeData(key,index){
+if(confirm('Hapus data ini?')){
+const d=getData(key);
+d.splice(index,1);
+saveData(key,d);
+render();
+}
+}
+
+function render(){
+const c=document.getElementById('content');
+if(current==='dashboard'){
+c.innerHTML=`
+<div class="welcome">
+<h2>Selamat Datang di SIDADI</h2>
+PT Sistem Informasi Desa Digital<br>
+Direktur: Tukiman<br>
+<small>${today()} | Pusat Kendali Operasional Perusahaan</small>
+</div>
+<div class="cards">
+${[['Pegawai','pegawai'],['Absensi','absensi'],['Surat','surat'],['Proyek','proyek'],['Agenda','agenda']].map(x=>`<div class="card"><small>${x[0]}</small><strong>${getData(x[1]).length}</strong><small>Jumlah tercatat</small></div>`).join('')}
+</div>
+${box('🏢 Identitas Kantor',`<b>PT SISTEM INFORMASI DESA DIGITAL</b><p>Brand: SIDADI</p><p>Direktur: Tukiman</p><p>Website: <a href="https://sisteminformasidesadigital.id/" target="_blank">sisteminformasidesadigital.id</a></p>`)}
+${box('📌 Aktivitas Kantor','<p>Gunakan menu di sebelah atas untuk mengelola aktivitas perusahaan.</p>')}
+`;
+}
+if(current==='profil'){
+c.innerHTML=`<h2>Profil Perusahaan</h2>${box('Identitas SIDADI',`
+<h2>SIDADI</h2>
+<p><b>Nama:</b> PT SISTEM INFORMASI DESA DIGITAL</p>
+<p><b>Direktur:</b> Tukiman</p>
+<p><b>Tahun berdiri:</b> 2025</p>
+<p><b>Bidang:</b> Teknologi Informasi dan Digitalisasi Desa</p>
+<p><b>Website:</b> sisteminformasidesadigital.id</p>
+`)}`;
+}
+if(current==='pegawai'){
+c.innerHTML=`<h2>Manajemen Pegawai</h2>${box('Tambah Pegawai',form([['nama','Nama Pegawai'],['jabatan','Jabatan'],['bagian','Bagian'],['kontak','Kontak']],'pegawai'))}${box('Daftar Pegawai',table(getData('pegawai'),[['nama','Nama'],['jabatan','Jabatan'],['bagian','Bagian'],['kontak','Kontak']],'pegawai'))}`;
+}
+if(current==='absensi'){
+c.innerHTML=`<h2>Absensi Kantor</h2>${box('Catat Kehadiran',form([['nama','Nama Pegawai'],['status','Status Kehadiran'],['tanggal','Tanggal','date'],['keterangan','Keterangan']],'absensi'))}${box('Riwayat Absensi',table(getData('absensi'),[['nama','Nama'],['status','Status'],['tanggal','Tanggal'],['keterangan','Keterangan']],'absensi'))}`;
+}
+if(current==='surat'){
+c.innerHTML=`<h2>Administrasi Surat</h2>${box('Tambah Surat',form([['nomor','Nomor Surat'],['jenis','Jenis Surat (Masuk/Keluar)'],['asal','Asal / Tujuan'],['tanggal','Tanggal','date'],['perihal','Perihal']],'surat'))}${box('Arsip Surat',table(getData('surat'),[['nomor','Nomor'],['jenis','Jenis'],['asal','Asal/Tujuan'],['tanggal','Tanggal'],['perihal','Perihal']],'surat'))}`;
+}
+if(current==='proyek'){
+c.innerHTML=`<h2>Manajemen Proyek</h2>${box('Tambah Proyek',form([['nama','Nama Proyek'],['klien','Klien / Instansi'],['status','Status Proyek'],['deadline','Target Selesai','date'],['keterangan','Keterangan']],'proyek'))}${box('Daftar Proyek',table(getData('proyek'),[['nama','Proyek'],['klien','Klien'],['status','Status'],['deadline','Target'],['keterangan','Keterangan']],'proyek'))}`;
+}
+if(current==='keuangan'){
+const d=getData('keuangan');
+const masuk=d.filter(x=>x.jenis==='Pemasukan').reduce((a,x)=>a+(Number(x.nominal)||0),0);
+const keluar=d.filter(x=>x.jenis==='Pengeluaran').reduce((a,x)=>a+(Number(x.nominal)||0),0);
+c.innerHTML=`<h2>Keuangan Kantor</h2><div class="cards"><div class="card">Pemasukan<strong>Rp ${masuk.toLocaleString('id-ID')}</strong></div><div class="card">Pengeluaran<strong>Rp ${keluar.toLocaleString('id-ID')}</strong></div><div class="card">Saldo<strong>Rp ${(masuk-keluar).toLocaleString('id-ID')}</strong></div></div>${box('Tambah Transaksi',`<form onsubmit="addFinance(event)"><label>Jenis Transaksi</label><select name="jenis"><option>Pemasukan</option><option>Pengeluaran</option></select><label>Keterangan</label><input name="keterangan" required><label>Nominal (Rp)</label><input name="nominal" type="number" min="1" required><label>Tanggal</label><input name="tanggal" type="date" required><button class="action">Simpan Transaksi</button></form>`)}${box('Riwayat Keuangan',table(d,[['jenis','Jenis'],['keterangan','Keterangan'],['nominal','Nominal Rp'],['tanggal','Tanggal']],'keuangan'))}`;
+}
+if(current==='agenda'){
+c.innerHTML=`<h2>Agenda dan Pengumuman</h2>${box('Tambah Agenda',form([['judul','Judul Agenda'],['tanggal','Tanggal','date'],['lokasi','Lokasi'],['keterangan','Keterangan']],'agenda'))}${box('Daftar Agenda',table(getData('agenda'),[['judul','Agenda'],['tanggal','Tanggal'],['lokasi','Lokasi'],['keterangan','Keterangan']],'agenda'))}`;
+}
+}
+
+function addFinance(e){
+e.preventDefault();
+const d=getData('keuangan');
+d.push(Object.fromEntries(new FormData(e.target).entries()));
+saveData('keuangan',d);
+render();
+alert('Transaksi tersimpan.');
+}
+render();
+</script>
+</body>
+</html>
