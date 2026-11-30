@@ -182,5 +182,117 @@ alert('Transaksi tersimpan.');
 render();
 
 </script>
+  
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDbi1Sby0LcZvsMug9ny-t1JOR31x4_Z2M",
+  authDomain: "sidadi-virtual-office.firebaseapp.com",
+  projectId: "sidadi-virtual-office",
+  storageBucket: "sidadi-virtual-office.firebasestorage.app",
+  messagingSenderId: "1038883380537",
+  appId: "1:1038883380537:web:fbc580a8ba5bf80f5b5ce8"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const direktur = "sisteminformasidesadigital@gmail.com";
+
+const style = document.createElement("style");
+style.textContent = `
+#sidadi-login {
+position:fixed; inset:0; z-index:999999;
+background:#102b50; display:flex;
+align-items:center; justify-content:center;
+padding:20px; font-family:Arial,sans-serif;
+}
+#sidadi-login .panel {
+background:white; width:100%; max-width:380px;
+padding:28px; border-radius:16px;
+box-sizing:border-box; color:#17375f;
+}
+#sidadi-login input {
+width:100%; padding:13px; margin:9px 0;
+box-sizing:border-box; border:1px solid #ccc;
+border-radius:8px; font-size:16px;
+}
+#sidadi-login button {
+width:100%; padding:14px; margin-top:12px;
+background:#102b50; color:white;
+border:0; border-radius:8px; font-size:16px;
+}
+#sidadi-logout {
+position:fixed; right:12px; bottom:12px;
+z-index:999998; padding:12px;
+background:#102b50; color:white;
+border:0; border-radius:8px;
+}
+`;
+document.head.appendChild(style);
+
+document.body.insertAdjacentHTML("beforeend", `
+<div id="sidadi-login">
+ <div class="panel">
+  <h2 style="text-align:center">SIDADI</h2>
+  <h3 style="text-align:center">VIRTUAL OFFICE</h3>
+  <p style="text-align:center">Login Direktur</p>
+  <form id="sidadi-form">
+   <input id="sidadi-email" type="email"
+    placeholder="Email Direktur" required>
+   <input id="sidadi-password" type="password"
+    placeholder="Password" required>
+   <button type="submit">MASUK</button>
+  </form>
+  <p id="sidadi-error" style="color:red"></p>
+ </div>
+</div>
+`);
+
+const login = document.getElementById("sidadi-login");
+const error = document.getElementById("sidadi-error");
+
+document.getElementById("sidadi-form")
+.addEventListener("submit", async (e) => {
+ e.preventDefault();
+ error.textContent = "Memeriksa akun...";
+ const email = document.getElementById("sidadi-email").value.trim();
+ const password = document.getElementById("sidadi-password").value;
+
+ try {
+  const result = await signInWithEmailAndPassword(auth,email,password);
+  if (result.user.email !== direktur) {
+   await signOut(auth);
+   error.textContent = "Akun tidak memiliki akses Direktur.";
+  }
+ } catch (err) {
+  error.textContent = "Login gagal: " + err.message;
+ }
+});
+
+onAuthStateChanged(auth, (user) => {
+ if (user && user.email === direktur) {
+  login.remove();
+  if (!document.getElementById("sidadi-logout")) {
+   const btn = document.createElement("button");
+   btn.id = "sidadi-logout";
+   btn.textContent = "KELUAR";
+   btn.onclick = () => signOut(auth);
+   document.body.appendChild(btn);
+  }
+ } else {
+  login.style.display = "flex";
+  const btn = document.getElementById("sidadi-logout");
+  if (btn) btn.remove();
+ }
+});
+</script>
+
 </body>
 </html>
