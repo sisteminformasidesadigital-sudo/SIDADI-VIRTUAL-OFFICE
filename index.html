@@ -204,7 +204,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const direktur = "sisteminformasidesadigital@gmail.com";
-
+const db = getFirestore(app);
 const style = document.createElement("style");
 style.textContent = `
 #sidadi-login {
