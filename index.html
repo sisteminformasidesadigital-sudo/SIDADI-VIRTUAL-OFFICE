@@ -278,7 +278,8 @@ document.getElementById("sidadi-form")
 
 onAuthStateChanged(auth, (user) => {
   if (user && user.uid === "l8nUmE4TlUQwusVvlNW6yxPk37y2") {                 
-  if (!document.getElementById("sidadi-logout")) {
+ login.style.display = "none";
+    if (!document.getElementById("sidadi-logout")) {
    const btn = document.createElement("button");
    btn.id = "sidadi-logout";
    btn.textContent = "KELUAR";
