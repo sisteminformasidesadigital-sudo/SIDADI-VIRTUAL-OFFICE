@@ -258,41 +258,72 @@ document.body.insertAdjacentHTML("beforeend", `
 const login = document.getElementById("sidadi-login");
 const error = document.getElementById("sidadi-error");
 
+
 document.getElementById("sidadi-form")
 .addEventListener("submit", async (e) => {
- e.preventDefault();
- error.textContent = "Memeriksa akun...";
- const email = document.getElementById("sidadi-email").value.trim();
- const password = document.getElementById("sidadi-password").value;
+  e.preventDefault();
 
- try {
-  const result = await signInWithEmailAndPassword(auth,email,password);
-  if (result.user.uid !== "l8nUmE4TlUQwusVvlNW6yxPk37y2") {
-   await signOut(auth);
-   error.textContent = "Akun tidak memiliki akses Direktur.";
+  error.textContent = "Memeriksa akun...";
+
+  const email = document.getElementById("sidadi-email")
+    .value.trim().toLowerCase();
+  const password = document.getElementById("sidadi-password").value;
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+  } catch (err) {
+    error.textContent = "Login gagal: " + err.message;
   }
- } catch (err) {
-  error.textContent = "Login gagal: " + err.message;
- }
 });
 
-onAuthStateChanged(auth, (user) => {
-  if (user && user.uid === "l8nUmE4TlUQwusVvlNW6yxPk37y2") {                 
- login.style.display = "none";
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    login.style.display = "flex";
+    const oldButton = document.getElementById("sidadi-logout");
+    if (oldButton) oldButton.remove();
+    return;
+  }
+
+  const isDirector =
+    user.uid === "l8nUmE4TlUQwusVvlNW6yxPk37y2";
+
+  let isAdmin = false;
+
+  if (!isDirector && user.email) {
+    try {
+      const userRef = doc(db, "pengguna", user.email.toLowerCase());
+      const userSnap = await getDoc(userRef);
+
+      if (userSnap.exists()) {
+        const data = userSnap.data();
+        isAdmin =
+          data.role === "Admin" &&
+          data.status === "Aktif";
+      }
+    } catch (err) {
+      console.error("Pemeriksaan hak akses:", err);
+    }
+  }
+
+  if (isDirector || isAdmin) {
+    login.style.display = "none";
+
     if (!document.getElementById("sidadi-logout")) {
-   const btn = document.createElement("button");
-   btn.id = "sidadi-logout";
-   btn.textContent = "KELUAR";
-   btn.onclick = () => signOut(auth);
-  btn.style.cssText = "position:fixed;bottom:20px;right:20px;z-index:1000000;background:#c0392b;color:white;border:0;padding:12px 18px;border-radius:8px;font-weight:bold;";
-document.body.appendChild(btn);
+      const btn = document.createElement("button");
+      btn.id = "sidadi-logout";
+      btn.textContent = "KELUAR";
+      btn.onclick = () => signOut(auth);
+      btn.style.cssText =
+        "position:fixed;bottom:20px;right:20px;z-index:999998;padding:12px;background:#c0392b;color:white;border:0;border-radius:8px";
+      document.body.appendChild(btn);
+    }
+  } else {
+    await signOut(auth);
+    login.style.display = "flex";
+    error.textContent = "Akun tidak memiliki akses.";
   }
- } else {
-  login.style.display = "flex";
-  const btn = document.getElementById("sidadi-logout");
-  if (btn) btn.remove();
- }
 });
+
 </script>
 
 </body>
