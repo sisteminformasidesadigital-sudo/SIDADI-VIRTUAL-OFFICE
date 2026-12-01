@@ -283,7 +283,7 @@ onAuthStateChanged(auth, (user) =
    btn.id = "sidadi-logout";
    btn.textContent = "KELUAR";
    btn.onclick = () => signOut(auth);
-   document.body.appendChild(btn);
+  btn.style.cssText = "position:fixed;top:10px;right:10px;z-index:1000000;background:#c0392b;color:white;border:0;padding:12px 18px;border-radius:8px;font-weight:bold"; document.body.appendChild(btn);
   }
  } else {
   login.style.display = "flex";
