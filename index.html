@@ -276,7 +276,7 @@ document.getElementById("sidadi-form")
  }
 });
 
-onAuthStateChanged(auth, (user) =
+onAuthStateChanged(auth, (user) => {
   if (user && user.uid === "l8nUmE4TlUQwusVvlNW6yxPk37y2") {                 
   if (!document.getElementById("sidadi-logout")) {
    const btn = document.createElement("button");
