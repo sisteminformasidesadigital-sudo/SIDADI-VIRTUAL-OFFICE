@@ -203,7 +203,7 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const direktur = "desaaplikasi@gmail.com";
+const direktur = "sisteminformasidesadigital@gmail.com";
 const db = getFirestore(app);
 const style = document.createElement("style");
 style.textContent = `
@@ -267,7 +267,7 @@ document.getElementById("sidadi-form")
 
  try {
   const result = await signInWithEmailAndPassword(auth,email,password);
-  if (result.user.email !== direktur) {
+  if (result.user.uid !== "l8nUmE4TlUQwusVvlNW6yxPk37y2") {
    await signOut(auth);
    error.textContent = "Akun tidak memiliki akses Direktur.";
   }
@@ -276,9 +276,8 @@ document.getElementById("sidadi-form")
  }
 });
 
-onAuthStateChanged(auth, (user) => {
- if (user && user.email === direktur) {
-  login.remove();
+onAuthStateChanged(auth, (user) =
+  if (user && user.uid === "l8nUmE4TlUQwusVvlNW6yxPk37y2") {                 
   if (!document.getElementById("sidadi-logout")) {
    const btn = document.createElement("button");
    btn.id = "sidadi-logout";
