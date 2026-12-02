@@ -315,32 +315,29 @@ if (userSnap.exists()) {
     }
   }
 
-  if (isDirector || isAdmin) {
-    login.style.display = "none";
-} else {
-  await signOut(auth);
-  login.style.display = "flex";
+if (isDirector || isAdmin) {
+  login.style.display = "none";
 
-  if (
-    !error.textContent ||
-    error.textContent === "Memeriksa akun..."
-  ) {
-    error.textContent = "Akun tidak memiliki akses.";
+  if (!document.getElementById("sidadi-logout")) {
+    const btn = document.createElement("button");
+    btn.id = "sidadi-logout";
+    btn.textContent = "KELUAR";
+    btn.onclick = () => signOut(auth);
+
+    btn.style.cssText =
+      "position:fixed;bottom:20px;right:20px;z-index:999998;padding:12px;background:#c0392b;color:white;border:0;border-radius:8px;";
+
+    document.body.appendChild(btn);
   }
-}
-      btn.style.cssText =
-        "position:fixed;bottom:20px;right:20px;z-index:999998;padding:12px;background:#c0392b;color:white;border:0;border-radius:8px";
-      document.body.appendChild(btn);
-    }
-  } else {
+
+
+
+
+} else {
     await signOut(auth);
     login.style.display = "flex";
-    if (!error.textContent.startsWith("Pemeriksaan hak akses:")) {
-  error.textContent = "Akun tidak memiliki akses.";
-    }
-  }
-});
 
+});
 </script>
 
 </body>
