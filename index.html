@@ -279,6 +279,7 @@ document.getElementById("sidadi-form")
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
     login.style.display = "flex";
+  }
     const oldButton = document.getElementById("sidadi-logout");
     if (oldButton) oldButton.remove();
     return;
