@@ -301,7 +301,7 @@ onAuthStateChanged(auth, async (user) => {
           data.status === "Aktif";
       }
     } catch (err) {
-      console.error("Pemeriksaan hak akses:", err);
+      error.textContent = "Pemeriksaan hak akses: " + err.code + " - " + err.message;
     }
   }
 
@@ -320,7 +320,9 @@ onAuthStateChanged(auth, async (user) => {
   } else {
     await signOut(auth);
     login.style.display = "flex";
-    error.textContent = "Akun tidak memiliki akses.";
+    if (!error.textContent.startsWith("Pemeriksaan hak akses:")) {
+  error.textContent = "Akun tidak memiliki akses.";
+    }
   }
 });
 
